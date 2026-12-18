@@ -1,0 +1,25 @@
+# Copy to .github/workflows/ in the repo that holds your team's updates.
+# Every Friday at 17:00 IST (11:30 UTC) it builds the digest for the current
+# ISO week and keeps it as a build artifact. Add a mail or Slack step if you want it delivered.
+name: weekly-digest
+on:
+  schedule:
+    - cron: "30 11 * * 5"
+  workflow_dispatch:
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install git+https://github.com/nikbhtt/weeklydigest
+      - run: weeklydigest updates --week "$(date +%G-W%V)" --format html --out digest.html --fail-on-stale 14
+        env:
+          WEEKLYDIGEST_API_KEY: ${{ secrets.WEEKLYDIGEST_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weekly-digest
+          path: digest.html
