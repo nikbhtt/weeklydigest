@@ -1,0 +1,2 @@
+Decision: Keep raw event data for 13 months, aggregates forever
+Released the self-serve revenue dashboard to the finance team
